@@ -48,10 +48,8 @@ func Load() (*Config, error) {
 	viper.AddConfigPath("./configs")
 	viper.AddConfigPath(".")
 
-	// Автоматическое чтение переменных окружения
 	viper.AutomaticEnv()
 
-	// Значения по умолчанию
 	viper.SetDefault("environment", "development")
 	viper.SetDefault("http.port", "8080")
 	viper.SetDefault("http.read_timeout", "10s")
@@ -64,7 +62,6 @@ func Load() (*Config, error) {
 	viper.SetDefault("database.max_idle_conns", 5)
 	viper.SetDefault("logger.level", "info")
 
-	// Чтение конфигурационного файла
 	if err := viper.ReadInConfig(); err != nil {
 		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
 			return nil, fmt.Errorf("error reading config file: %w", err)
@@ -76,7 +73,6 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("unable to decode config: %w", err)
 	}
 
-	// Переопределение из переменных окружения
 	overrideFromEnv(&config)
 
 	return &config, nil

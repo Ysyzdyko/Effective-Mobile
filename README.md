@@ -20,6 +20,8 @@ REST API для управления подписками пользовател
 Запустите через Docker Compose (рекомендуется):
 docker compose -f deployments/docker-compose.yml up --build
 
+swagger - http://localhost:8080/swagger/index.html#/subscriptions/post_subscriptions
+
 
 ## API Endpoints
 
@@ -34,7 +36,9 @@ docker compose -f deployments/docker-compose.yml up --build
 
 ### Служебные
 
-- `GET /health` - Проверка здоровья сервиса
+- `GET /health` - Проверка здоровья 
+
+
 
 ### Примеры запроса 
 Пимер тела запроса для создания 

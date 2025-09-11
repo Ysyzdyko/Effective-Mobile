@@ -85,7 +85,6 @@ func main() {
 		}
 	}()
 
-	// Graceful shutdown
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
@@ -103,14 +102,12 @@ func main() {
 }
 
 func runMigrations(databaseURL string) error {
-	// Проверяем существование папки миграций
-	migrationPath := "/migrations" // используем абсолютный путь
+	migrationPath := "/migrations"
 
 	if _, err := os.Stat(migrationPath); os.IsNotExist(err) {
 		return fmt.Errorf("migrations directory not found at %s", migrationPath)
 	}
 
-	// Выводим содержимое папки для отладки
 	files, err := os.ReadDir(migrationPath)
 	if err == nil {
 		fmt.Printf("Migration files in %s:\n", migrationPath)
@@ -119,7 +116,6 @@ func runMigrations(databaseURL string) error {
 		}
 	}
 
-	// ВАЖНО: используйте file:// с абсолютным путем
 	m, err := migrate.New("file:///migrations", databaseURL)
 	if err != nil {
 		fmt.Printf("Failed to create migration instance: %v\n", err)

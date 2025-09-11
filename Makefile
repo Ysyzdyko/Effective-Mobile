@@ -1,59 +1,58 @@
 .PHONY: help build run test clean migrate docker-up docker-down swagger
 
-# Переменные
 APP_NAME=subscriptions
 MAIN_PATH=cmd/app/main.go
 DOCKER_COMPOSE=docker-compose -f deployments/docker-compose.yml
 
-help: ## Показать помощь
+help: 
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
-build: ## Собрать приложение
+build: 
 	go build -o bin/$(APP_NAME) $(MAIN_PATH)
 
-run: ## Запустить приложение
+run: 
 	go run $(MAIN_PATH)
 
-test: ## Запустить тесты
+test: 
 	go test -v -cover ./...
 
-test-coverage: ## Запустить тесты с покрытием
+test-coverage:
 	go test -v -coverprofile=coverage.out ./...
 	go tool cover -html=coverage.out -o coverage.html
 
-clean: ## Очистить бинарные файлы и кэш
+clean: 
 	rm -rf bin/
 	go clean -cache
 
-deps: ## Установить зависимости
+deps: 
 	go mod download
 	go mod tidy
 
-migrate-up: ## Применить миграции
+migrate-up:
 	@bash scripts/migrate.sh
 
-migrate-down: ## Откатить миграции
+migrate-down:
 	migrate -path ./migrations -database "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSLMODE)" down
 
-docker-build: ## Собрать Docker образ
+docker-build: 
 	docker build -f deployments/Dockerfile -t $(APP_NAME):latest .
 
-docker-up: ## Запустить приложение в Docker
+docker-up:
 	$(DOCKER_COMPOSE) up -d
 
-docker-down: ## Остановить Docker контейнеры
+docker-down: 
 	$(DOCKER_COMPOSE) down
 
-docker-logs: ## Показать логи Docker
+docker-logs:
 	$(DOCKER_COMPOSE) logs -f
 
-swagger: ## Генерировать Swagger документацию
+swagger: 
 	swag init -g $(MAIN_PATH) -o docs
 
-lint: ## Запустить линтер
+lint: 
 	golangci-lint run ./...
 
-fmt: ## Форматировать код
+fmt: 
 	go fmt ./...
 	goimports -w .
 

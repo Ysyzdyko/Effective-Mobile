@@ -7,7 +7,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// CORSConfig конфигурация для CORS
 type CORSConfig struct {
 	AllowOrigins     []string
 	AllowMethods     []string
@@ -17,13 +16,11 @@ type CORSConfig struct {
 	MaxAge           time.Duration
 }
 
-// CORS настраивает CORS middleware
 func CORS(config *CORSConfig) gin.HandlerFunc {
 	if config == nil {
 		config = DefaultCORSConfig()
 	}
 
-	// если AllowCredentials=true и AllowOrigins пустой — поднимем ошибку или выставим дефолт
 	if len(config.AllowOrigins) == 0 {
 		if config.AllowCredentials {
 			panic("CORS: AllowCredentials=true требует явных Origins")
@@ -43,7 +40,6 @@ func CORS(config *CORSConfig) gin.HandlerFunc {
 	return cors.New(corsConfig)
 }
 
-// DefaultCORSConfig возвращает конфигурацию CORS по умолчанию
 func DefaultCORSConfig() *CORSConfig {
 	return &CORSConfig{
 		AllowOrigins: []string{"*"},
