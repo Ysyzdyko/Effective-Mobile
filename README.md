@@ -16,44 +16,10 @@ REST API для управления подписками пользовател
 
 ## Быстрый старт
 
-### Требования
 
-- Go 1.21+
-- PostgreSQL 12+
-- Docker & Docker Compose (опционально)
+Запустите через Docker Compose (рекомендуется):
+docker compose -f deployments/docker-compose.yml up --build
 
-### Установка
-
-1. Клонируйте репозиторий:
-```bash
-git clone <repository-url>
-cd subscriptions-service
-```
-
-2. Установите зависимости:
-```bash
-go mod download
-```
-
-3. Настройте переменные окружения:
-```bash
-cp configs/.env.example .env
-# Отредактируйте .env файл
-```
-
-4. Запустите через Docker Compose (рекомендуется):
-```bash
-make dev-start
-```
-
-Или запустите локально:
-```bash
-# Запустите PostgreSQL
-# Выполните миграции
-make migrate-up
-# Запустите сервис
-make run
-```
 
 ## API Endpoints
 
@@ -69,91 +35,21 @@ make run
 ### Служебные
 
 - `GET /health` - Проверка здоровья сервиса
-- `GET /swagger/*` - Swagger документация
 
-## Примеры использования
+### Примеры запроса 
+Пимер тела запроса для создания 
 
-### Создание подписки
+{
+  "end_date": "12-2024",
+  "price": 40000,
+  "service_name": "Yandex Plus+6",
+  "start_date": "01-2024",
+  "user_id": "60601fee-2bf1-4721-ae7f-7636e79a0cba"
+}
 
-```bash
-curl -X POST http://localhost:8080/api/v1/subscriptions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "service_name": "Yandex Plus",
-    "price": 400,
-    "user_id": "60601fee-2bf1-4721-ae6f-7636e79a0cba",
-    "start_date": "07-2025"
-  }'
-```
+Пример Endpoint summary 
+- 
 
-### Получение суммы за период
-
-```bash
-curl "http://localhost:8080/api/v1/subscriptions/summary?start=07-2025&end=12-2025&user_id=60601fee-2bf1-4721-ae6f-7636e79a0cba"
-```
-
-## Конфигурация
-
-Сервис поддерживает конфигурацию через:
-- YAML файл (`configs/config.yaml`)
-- Переменные окружения (приоритет выше)
-
-### Основные настройки
-
-```yaml
-environment: development  # development | production
-http:
-  port: "8080"
-  read_timeout: "10s"
-  write_timeout: "10s"
-  idle_timeout: "120s"
-database:
-  host: "localhost"
-  port: "5432"
-  user: "subscriptions_user" 
-  password: "subscriptions_pass"
-  name: "subscriptions"
-  ssl_mode: "disable"
-logger:
-  level: "info"  # debug | info | warn | error
-```
-
-## Разработка
-
-### Полезные команды
-
-```bash
-# Установка инструментов разработки
-make dev-setup
-
-# Запуск тестов
-make test
-make test-coverage
-
-# Генерация Swagger документации
-make swagger
-
-# Линтинг и форматирование
-make lint
-make fmt
-
-# Docker
-make docker-build
-make docker-run
-make docker-stop
-```
-
-### Архитектура
-
-```
-cmd/app/           # Точка входа приложения
-internal/
-├── domain/        # Бизнес-сущности и правила
-├── service/       # Бизнес-логика
-├── repository/    # Слой доступа к данным
-├── transport/     # HTTP handlers и middleware
-└── pkg/          # Общие пакеты (logger, database, etc.)
-```
 
 ### Добавление нового функционала
 
@@ -164,10 +60,6 @@ internal/
 5. Добавьте HTTP handlers в `internal/transport/http/v1/`
 6. Зарегистрируйте роуты в `internal/transport/http/router.go`
 
-## Лицензия
-
-MIT License
-```
 
 Это полная реализация REST-сервиса для подписок с соблюдением всех требований техзадания и лучших практик Go разработки. Сервис включает:
 
